@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Raksha – Emergency Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+    }
+    .header {
+      background: rgba(0, 0, 0, 0.2);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .header h1 { font-size: 24px; }
+    .header p { font-size: 12px; margin-top: 5px; opacity: 0.9; }
+
+    .container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .form-section {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #dc2626;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #333;
+      font-size: 13px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #dc2626;
+      box-shadow: 0 0 5px rgba(220, 38, 38, 0.3);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .info-box {
+      background: #fef2f2;
+      border-left: 4px solid #dc2626;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #7f1d1d;
+      margin-bottom: 12px;
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-send {
+      background: #dc2626;
+      color: white;
+      grid-column: 1 / -1;
+    }
+
+    .btn-send:hover {
+      background: #b91c1c;
+      transform: scale(1.02);
+    }
+
+    .btn-send:active {
+      transform: scale(0.98);
+    }
+
+    .btn-back {
+      background: #6b7280;
+      color: white;
+    }
+
+    .btn-back:hover {
+      background: #4b5563;
+    }
+    .header-buttons {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-small {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      color: white;
+    }
+    .btn-small-back { background: #6b7280; }
+    .btn-small-back:hover { background: #4b5563; }
+    .btn-small-logout { background: #dc2626; }
+    .btn-small-logout:hover { background: #b91c1c; }
+    .header {
+      position: relative;
+    }
+
+    .btn-use-location {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-use-location:hover {
+      background: #1d4ed8;
+    }
+
+    .message {
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .message.success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .message.error {
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .message.info {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    #location {
+      background: #f3f4f6;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #666;
+    }
+
+      /* Demo Alert Modal */
+      .alert-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.3s;
+      }
+      .alert-modal.active {
+        display: flex;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      .alert-preview {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        max-width: 400px;
+        padding: 0;
+        overflow: hidden;
+      }
+      .alert-header {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        color: white;
+        padding: 20px;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+      }
+      .alert-body {
+        padding: 20px;
+      }
+      .alert-field {
+        margin-bottom: 15px;
+      }
+      .alert-label {
+        font-size: 12px;
+        font-weight: bold;
+        color: #666;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+      .alert-value {
+        background: #f3f4f6;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #333;
+        word-wrap: break-word;
+      }
+      .alert-buttons {
+        display: flex;
+        gap: 10px;
+        padding: 0 20px 20px;
+      }
+      .btn-close-alert {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        background: #e5e7eb;
+        color: #333;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .btn-close-alert:hover {
+        background: #d1d5db;
+      }
+      .btn-confirm-alert {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        background: #dc2626;
+        color: white;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .btn-confirm-alert:hover {
+        background: #b91c1c;
+      }
+  </style>
+</head>
+
+<body>
+
+<script>
+if (!localStorage.getItem("loggedIn")) {
+  window.location.href = "login.html";
+}
+</script>
+
+<div class="header">
+  <h1>🚨 RAKSHA – Emergency SOS</h1>
+  <p>Send an emergency alert to your trusted contact</p>
+  <div class="header-buttons">
+    <button class="btn-small btn-small-back" onclick="goBack()">← Back</button>
+    <button class="btn-small btn-small-logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Emergency Contact Section -->
+  <div class="form-section">
+    <div class="section-title">📞 Emergency Contact</div>
+    <div class="info-box">ℹ️ This person will receive your SOS alert</div>
+    
+    <div class="form-group">
+      <label>Emergency Contact Name</label>
+      <input id="contactName" type="text" placeholder="e.g., Mom, Sister, Friend" />
+    </div>
+
+    <div class="form-group">
+      <label>Emergency Contact Number (10 digits)</label>
+      <input id="emergencyContact" type="tel" placeholder="10-digit mobile number" maxlength="10" />
+    </div>
+
+    <button class="btn btn-back" onclick="loadSavedContact()">📋 Load Saved Contact</button>
+  </div>
+
+  <!-- Emergency Message Section -->
+  <div class="form-section">
+    <div class="section-title">💬 Emergency Message</div>
+    <div class="info-box">⚠️ Be specific about your situation</div>
+
+    <div class="form-group">
+      <textarea id="message" placeholder="Describe your emergency situation...&#10;E.g., I'm unsafe at the park. Please help."></textarea>
+    </div>
+  </div>
+
+  <!-- Location Section -->
+  <div class="form-section">
+    <div class="section-title">📍 Your Location</div>
+    <button class="btn btn-use-location" onclick="captureLocation()">📍 Use Current Location</button>
+    
+    <div id="location" style="margin-top: 10px;">Location will be captured when you send alert</div>
+
+    <div class="form-group" style="margin-top: 10px;">
+      <label>Or Enter Location Manually</label>
+      <input id="manualLocation" type="text" placeholder="e.g., Vijayawada Market Road" />
+    </div>
+  </div>
+
+  <!-- Send Alert Button -->
+  <div class="form-section">
+    <div class="button-group">
+      <button class="btn btn-send" onclick="sendAlert()">🚨 SEND SOS ALERT</button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <!-- Back Button -->
+  <div class="form-section">
+    <button class="btn btn-back" style="width: 100%;" onclick="goBack()">← Back to Map</button>
+  </div>
+
+</div>
+
+<script>
+let userPhone = localStorage.getItem("userPhone");
+let currentLocation = null;
+
+function captureLocation() {
+  const statusDiv = document.getElementById("status");
+  statusDiv.innerHTML = '<div class="message info">📍 Getting location...</div>';
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        currentLocation = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        };
+        document.getElementById("location").innerText = 
+          `📍 Latitude: ${currentLocation.lat.toFixed(4)}, Longitude: ${currentLocation.lng.toFixed(4)}`;
+        statusDiv.innerHTML = '<div class="message success">✅ Location captured</div>';
+      },
+      (error) => {
+        statusDiv.innerHTML = '<div class="message error">❌ Could not get location. Use manual entry.</div>';
+        console.error("Geolocation error:", error);
+      }
+    );
+  } else {
+    statusDiv.innerHTML = '<div class="message error">❌ Geolocation not supported</div>';
+  }
+}
+
+function loadSavedContact() {
+  fetch(`/api/profile/${userPhone}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.success && data.profile.emergencyContact) {
+        document.getElementById("contactName").value = data.profile.emergencyContact.name || "";
+        document.getElementById("emergencyContact").value = data.profile.emergencyContact.phone || "";
+        document.getElementById("status").innerHTML = '<div class="message success">✅ Contact loaded</div>';
+      } else {
+        document.getElementById("status").innerHTML = '<div class="message info">ℹ️ No saved contact found</div>';
+      }
+    });
+}
+
+function sendAlert() {
+  const contactName = document.getElementById("contactName").value.trim();
+  const emergencyContact = document.getElementById("emergencyContact").value.trim();
+  const message = document.getElementById("message").value.trim();
+  const manualLocation = document.getElementById("manualLocation").value.trim();
+  const statusDiv = document.getElementById("status");
+
+  // Validation
+  if (!contactName) {
+    statusDiv.innerHTML = '<div class="message error">❌ Enter emergency contact name</div>';
+    return;
+  }
+
+  if (!emergencyContact || emergencyContact.length !== 10 || isNaN(emergencyContact)) {
+    statusDiv.innerHTML = '<div class="message error">❌ Enter a valid 10-digit contact number</div>';
+    return;
+  }
+
+  if (!message) {
+    statusDiv.innerHTML = '<div class="message error">❌ Describe the emergency situation</div>';
+    return;
+  }
+
+  statusDiv.innerHTML = '<div class="message info">⏳ Sending SOS alert...</div>';
+    // Show demo alert preview
+    const location = manualLocation || (currentLocation ? `Lat: ${currentLocation.lat.toFixed(4)}, Lng: ${currentLocation.lng.toFixed(4)}` : "Location not captured");
+  
+    document.getElementById("alertFromName").innerText = contactName;
+    document.getElementById("alertPhoneNumber").innerText = `+91${userPhone}`;
+    document.getElementById("alertMessage").innerText = message;
+    document.getElementById("alertLocation").innerText = location;
+    document.getElementById("alertTime").innerText = new Date().toLocaleTimeString();
+  
+    // Store data for confirmation
+    window.alertData = {
+      contactName,
+      emergencyContact,
+      message,
+      location,
+      userPhone
+    };
+  
+    // Show modal
+    document.getElementById("alertModal").classList.add("active");
+    statusDiv.innerHTML = '';
+  }
+
+  function closeAlertModal() {
+    document.getElementById("alertModal").classList.remove("active");
+  }
+
+  function confirmAlert() {
+    const statusDiv = document.getElementById("status");
+    const data = window.alertData;
+  
+    statusDiv.innerHTML = '<div class="message info">⏳ Sending SOS alert...</div>';
+    closeAlertModal();@@
+  const alertMessage = `🚨 EMERGENCY ALERT from ${contactName}!\n\nMessage: ${message}\n\nUser: +91${userPhone}`;
+  const location = manualLocation || (currentLocation ? `Lat: ${currentLocation.lat}, Lng: ${currentLocation.lng}` : "Location not available");
+
+  fetch("/api/raksha-alert", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      phone: userPhone,
+      emergencyContact: emergencyContact,
+      message: alertMessage,
+      location: location
+    })
+    const alertMessage = `🚨 EMERGENCY ALERT from ${data.contactName}!\n\nMessage: ${data.message}\n\nUser: +91${data.userPhone}`;
+  })
+    fetch("/api/raksha-alert", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        phone: data.userPhone,
+        emergencyContact: data.emergencyContact,
+        message: alertMessage,
+        location: data.location
+      })@@
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        statusDiv.innerHTML = '<div class="message success">✅ SOS Alert sent successfully!</div>';
+        
+        // Save the contact
+        fetch("/api/save-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            phone: userPhone,
+            emergencyContact: { name: contactName, phone: emergencyContact }
+          })
+        });
+
+        // Reset form after delay
+        setTimeout(() => {
+          document.getElementById("contactName").value = "";
+          document.getElementById("emergencyContact").value = "";
+          document.getElementById("message").value = "";
+          document.getElementById("manualLocation").value = "";
+          document.getElementById("location").innerText = "Location will be captured when you send alert";
+          statusDiv.innerHTML = "";
+        }, 2000);
+      } else {
+        statusDiv.innerHTML = '<div class="message error">❌ Failed to send alert. Try again.</div>';
+      }
+    })
+    .catch(err => {
+      statusDiv.innerHTML = '<div class="message error">❌ Error: ' + err.message + '</div>';
+    });
+}
+
+function goBack() {
+  window.location.href = "index.html";
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>
+
+  <!-- Demo Alert Modal -->
+  <div class="alert-modal" id="alertModal">
+    <div class="alert-preview">
+      <div class="alert-header">
+        🚨 EMERGENCY ALERT
+      </div>
+      <div class="alert-body">
+        <div class="alert-field">
+          <div class="alert-label">📞 From</div>
+          <div class="alert-value" id="alertFromName">Your Name</div>
+        </div>
+        <div class="alert-field">
+          <div class="alert-label">📱 Phone</div>
+          <div class="alert-value" id="alertPhoneNumber">+91 XXXXXXXXXX</div>
+        </div>
+        <div class="alert-field">
+          <div class="alert-label">🆘 Message</div>
+          <div class="alert-value" id="alertMessage">Emergency message here</div>
+        </div>
+        <div class="alert-field">
+          <div class="alert-label">📍 Location</div>
+          <div class="alert-value" id="alertLocation">Location details</div>
+        </div>
+        <div class="alert-field">
+          <div class="alert-label">⏰ Time</div>
+          <div class="alert-value" id="alertTime">--:--:--</div>
+        </div>
+      </div>
+      <div class="alert-buttons">
+        <button class="btn-close-alert" onclick="closeAlertModal()">Cancel</button>
+        <button class="btn-confirm-alert" onclick="confirmAlert()">✓ Confirm Send</button>
+      </div>
+    </div>
+  </div>
+
+  </body>
+  </html>@@
